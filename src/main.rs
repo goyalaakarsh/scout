@@ -369,6 +369,7 @@ impl ScoutApp {
 impl eframe::App for ScoutApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        handle_zoom(&ctx);
         self.poll_jobs(&ctx);
 
         // Top Command Bar
@@ -924,5 +925,33 @@ impl ScoutApp {
                 ui.separator();
             }
         });
+    }
+}
+
+fn handle_zoom(ctx: &egui::Context) {
+    let mut z = ctx.zoom_factor();
+    let mut changed = false;
+    ctx.input(|i| {
+        if i.modifiers.ctrl || i.modifiers.command {
+            if i.key_pressed(egui::Key::Plus) || i.key_pressed(egui::Key::Equals) {
+                z += 0.1;
+                changed = true;
+            }
+            if i.key_pressed(egui::Key::Minus) {
+                z -= 0.1;
+                changed = true;
+            }
+            if i.key_pressed(egui::Key::Num0) {
+                z = 1.0;
+                changed = true;
+            }
+            if i.smooth_scroll_delta.y.abs() > 0.5 {
+                z += if i.smooth_scroll_delta.y > 0.0 { 0.06 } else { -0.06 };
+                changed = true;
+            }
+        }
+    });
+    if changed {
+        ctx.set_zoom_factor(z.clamp(0.6, 2.0));
     }
 }
