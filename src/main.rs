@@ -409,6 +409,12 @@ impl eframe::App for ScoutApp {
 
                 if let Some(idx) = &self.index {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.hyperlink_to(
+                            RichText::new("Aakarsh Goyal").size(10.5).color(Color32::from_rgb(210, 210, 218)),
+                            "https://aakarshgoyal.in",
+                        );
+                        ui.label(RichText::new("Scout v1.0.0 · Built by").size(10.5).color(MUTED));
+                        ui.separator();
                         ui.label(RichText::new(format!("{} ms", idx.elapsed_ms)).size(11.0).color(MUTED));
                         ui.separator();
                         ui.label(RichText::new(format!("{} files", idx.files.len())).size(11.0).color(MUTED));
